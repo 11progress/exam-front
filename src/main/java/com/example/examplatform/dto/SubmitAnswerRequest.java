@@ -1,6 +1,8 @@
 package com.example.examplatform.dto;
 
 import lombok.Data;
+
+
 import java.util.List;
 
 @Data
@@ -13,4 +15,6 @@ public class SubmitAnswerRequest {
         private Long questionId;
         private String answerContent;
     }
+
+
 }

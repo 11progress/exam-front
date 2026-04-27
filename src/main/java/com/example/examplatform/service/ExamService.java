@@ -1,6 +1,8 @@
 package com.example.examplatform.service;
 
 import com.example.examplatform.dto.CreateExamRequest;
+import com.example.examplatform.dto.ExamDetailDTO;
+import com.example.examplatform.dto.StudentScoreSummary;
 import com.example.examplatform.dto.SubmitAnswerRequest;
 import com.example.examplatform.entity.Exam;
 import com.example.examplatform.entity.StudentAnswer;
@@ -18,4 +20,6 @@ public interface ExamService {
     List<StudentAnswer> getAllAnswers(Long examId);
     Exam autoCreate(String title, Long courseId, Long teacherId,
                     LocalDateTime startTime, LocalDateTime endTime);
+    ExamDetailDTO getDetailById(Long examId);
+    List<StudentScoreSummary> getScoreSummary(Long examId);
 }

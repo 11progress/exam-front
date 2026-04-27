@@ -1,9 +1,6 @@
 package com.example.examplatform.controller;
 
-import com.example.examplatform.dto.AutoCreateExamRequest;
-import com.example.examplatform.dto.CreateExamRequest;
-import com.example.examplatform.dto.Result;
-import com.example.examplatform.dto.SubmitAnswerRequest;
+import com.example.examplatform.dto.*;
 import com.example.examplatform.entity.Exam;
 import com.example.examplatform.entity.StudentAnswer;
 import com.example.examplatform.service.ExamService;
@@ -98,5 +95,21 @@ public class ExamController {
         } catch (RuntimeException e) {
             return Result.fail(e.getMessage());
         }
+    }
+
+    @Operation(summary = "获取试卷详情含题目列表")
+    @GetMapping("/{examId}/detail")
+    public Result<ExamDetailDTO> getDetail(@PathVariable Long examId) {
+        try {
+            return Result.success(examService.getDetailById(examId));
+        } catch (RuntimeException e) {
+            return Result.fail(e.getMessage());
+        }
+    }
+
+    @Operation(summary = "获取考试各学生总成绩汇总")
+    @GetMapping("/{examId}/score-summary")
+    public Result<List<StudentScoreSummary>> getScoreSummary(@PathVariable Long examId) {
+        return Result.success(examService.getScoreSummary(examId));
     }
 }

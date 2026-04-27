@@ -1,6 +1,8 @@
 package com.example.examplatform.service.impl;
 
 import com.example.examplatform.dto.CreateExamRequest;
+import com.example.examplatform.dto.ExamDetailDTO;
+import com.example.examplatform.dto.StudentScoreSummary;
 import com.example.examplatform.dto.SubmitAnswerRequest;
 import com.example.examplatform.entity.*;
 import com.example.examplatform.repository.*;
@@ -177,5 +179,69 @@ public class ExamServiceImpl implements ExamService {
         }
         examQuestionRepository.saveAll(examQuestions);
         return savedExam;
+    }
+
+    @Override
+    public ExamDetailDTO getDetailById(Long examId) {
+        Exam exam = examRepository.findById(examId)
+                .orElseThrow(() -> new RuntimeException("考试不存在"));
+
+        LocalDateTime now = LocalDateTime.now();
+        if (exam.getStatus() == Exam.ExamStatus.PUBLISHED
+                && now.isAfter(exam.getStartTime())) {
+            exam.setStatus(Exam.ExamStatus.ONGOING);
+            examRepository.save(exam);
+        }
+        if (exam.getStatus() == Exam.ExamStatus.ONGOING
+                && now.isAfter(exam.getEndTime())) {
+            exam.setStatus(Exam.ExamStatus.FINISHED);
+            examRepository.save(exam);
+        }
+
+        List<ExamQuestion> examQuestions = examQuestionRepository.findByExamId(examId);
+
+        ExamDetailDTO dto = new ExamDetailDTO();
+        dto.setId(exam.getId());
+        dto.setTitle(exam.getTitle());
+        dto.setStatus(exam.getStatus().name());
+        dto.setStartTime(exam.getStartTime());
+        dto.setEndTime(exam.getEndTime());
+        dto.setCourseId(exam.getCourse().getId());
+        dto.setCourseName(exam.getCourse().getName());
+
+        List<ExamDetailDTO.ExamQuestionItem> items = examQuestions.stream()
+                .sorted((a, b) -> a.getSortOrder() - b.getSortOrder())
+                .map(eq -> {
+                    ExamDetailDTO.ExamQuestionItem item = new ExamDetailDTO.ExamQuestionItem();
+                    item.setId(eq.getId());
+                    item.setSortOrder(eq.getSortOrder());
+                    item.setScore(eq.getScore());
+
+                    ExamDetailDTO.QuestionItem qi = new ExamDetailDTO.QuestionItem();
+                    qi.setId(eq.getQuestion().getId());
+                    qi.setContent(eq.getQuestion().getContent());
+                    qi.setType(eq.getQuestion().getType().name());
+                    qi.setScore(eq.getQuestion().getScore());
+                    qi.setCourseTarget(eq.getQuestion().getCourseTarget());
+                    qi.setOptions(eq.getQuestion().getOptions());
+                    qi.setAnswer(eq.getQuestion().getAnswer());
+                    item.setQuestion(qi);
+                    return item;
+                }).collect(Collectors.toList());
+
+        dto.setExamQuestions(items);
+        return dto;
+    }
+
+    @Override
+    public List<StudentScoreSummary> getScoreSummary(Long examId) {
+        List<Object[]> rows = studentAnswerRepository.sumScoreByExam(examId);
+        return rows.stream().map(r -> new StudentScoreSummary(
+                        ((Number) r[0]).longValue(),
+                        (String) r[1],
+                        (String) r[2],
+                        r[3] == null ? 0 : ((Number) r[3]).intValue()
+                )).sorted((a, b) -> b.getTotalScore() - a.getTotalScore())
+                .collect(Collectors.toList());
     }
 }

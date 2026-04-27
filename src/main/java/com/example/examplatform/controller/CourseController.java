@@ -34,4 +34,10 @@ public class CourseController {
         courseService.delete(id);
         return Result.success(null);
     }
+
+    @PutMapping("/{id}")
+    public Result<Course> update(@PathVariable Long id, @RequestBody Course course) {
+        course.setId(id);
+        return Result.success(courseService.add(course));
+    }
 }

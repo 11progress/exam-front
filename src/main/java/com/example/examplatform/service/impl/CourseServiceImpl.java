@@ -1,7 +1,9 @@
 package com.example.examplatform.service.impl;
 
 import com.example.examplatform.entity.Course;
+import com.example.examplatform.entity.User;
 import com.example.examplatform.repository.CourseRepository;
+import com.example.examplatform.repository.UserRepository;
 import com.example.examplatform.service.CourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -12,9 +14,15 @@ import java.util.List;
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
+    private final UserRepository userRepository;
 
     @Override
     public Course add(Course course) {
+        if (course.getTeacher() != null && course.getTeacher().getId() != null) {
+            User teacher = userRepository.findById(course.getTeacher().getId())
+                    .orElseThrow(() -> new RuntimeException("教师不存在"));
+            course.setTeacher(teacher);
+        }
         return courseRepository.save(course);
     }
 

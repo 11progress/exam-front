@@ -29,7 +29,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         String token = jwtUtil.generateToken(user.getUsername(), user.getRole().name());
-        return new LoginResponse(token, user.getRole().name(), user.getRealName());
+        return new LoginResponse(user.getId(), token, user.getRole().name(), user.getRealName());
     }
 
     @Override
